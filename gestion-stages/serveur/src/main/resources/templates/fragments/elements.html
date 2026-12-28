@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<ol th:fragment="ligne(etapes, compacte)" class="ligne" th:classappend="${compacte} ? 'compacte'">
+    <li th:each="etape, position : ${etapes}"
+        th:with="prochaine=${!etape.validee and (position.first or etapes[position.index - 1].validee)}"
+        th:classappend="${etape.validee} ? 'validee' : (${prochaine} ? 'prochaine')"
+        th:title="${etape.libelle}">
+        <span class="nom" th:text="${etape.libelle}">Étape</span>
+        <span class="date" th:text="${etape.validee} ? ${#temporals.format(etape.dateValidation, 'dd/MM/yyyy')} : (${prochaine} ? 'prochaine étape' : 'à venir')">date</span>
+    </li>
+</ol>
+
+<div th:fragment="champ(libelle, nom, type)" class="champ">
+    <label th:for="${nom}" th:text="${libelle}">Libellé</label>
+    <input th:type="${type}" th:field="*{__${nom}__}" th:errorclass="invalide" required>
+    <p class="erreur" th:each="message : ${#fields.errors(nom)}" th:text="${message}"></p>
+</div>
+
+<th:block th:fragment="erreursGlobales">
+    <p class="avis echec" role="alert" th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+</th:block>
+
+<form th:fragment="suppression(action, nom)" class="en-ligne" method="post" th:action="${action}"
+      th:data-nom="${nom}" onsubmit="return confirm('Supprimer « ' + this.dataset.nom + ' » ?')">
+    <button class="lien danger" type="submit" th:attr="aria-label=|Supprimer ${nom}|">Supprimer</button>
+</form>
+
+<section th:fragment="barres(titre, repartitions, total)" class="panneau">
+    <h2 th:text="${titre}">Titre</h2>
+    <p class="vide" th:if="${#lists.isEmpty(repartitions)}">Aucun stage enregistré.</p>
+    <dl class="barres">
+        <div th:each="ligne : ${repartitions}">
+            <dt th:text="${ligne.libelle}">Libellé</dt>
+            <dd><span class="barre" th:style="|--part:${total == 0 ? 0 : ligne.nombre * 100 / total}%|"></span><b th:text="${ligne.nombre}">0</b></dd>
+        </div>
+    </dl>
+</section>
+
+</body>
+</html>

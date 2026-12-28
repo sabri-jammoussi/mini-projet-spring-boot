@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(titre, rubrique, contenu)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${titre} · Ligne de stage|">Ligne de stage</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="rail">
+    <a class="enseigne" th:href="@{/admin}">Ligne de stage<small>Administration pédagogique</small></a>
+    <nav aria-label="Rubriques">
+        <ol class="stations">
+            <li><a th:href="@{/admin}" th:attrappend="aria-current=${rubrique == 'accueil'} ? 'page'">Tableau de bord</a></li>
+            <li><a th:href="@{/admin/etudiants}" th:attrappend="aria-current=${rubrique == 'etudiants'} ? 'page'">Étudiants</a></li>
+            <li><a th:href="@{/admin/enseignants}" th:attrappend="aria-current=${rubrique == 'enseignants'} ? 'page'">Enseignants</a></li>
+            <li><a th:href="@{/admin/entreprises}" th:attrappend="aria-current=${rubrique == 'entreprises'} ? 'page'">Entreprises</a></li>
+            <li><a th:href="@{/admin/affectations}" th:attrappend="aria-current=${rubrique == 'affectations'} ? 'page'">Affectations</a></li>
+            <li><a th:href="@{/admin/stages}" th:attrappend="aria-current=${rubrique == 'stages'} ? 'page'">Stages</a></li>
+        </ol>
+    </nav>
+    <a class="correspondance" th:href="${clientUrl}">Espace encadrants et étudiants</a>
+</header>
+<main id="contenu">
+    <p class="avis succes" role="status" th:if="${succes}" th:text="${succes}"></p>
+    <p class="avis echec" role="alert" th:if="${echec}" th:text="${echec}"></p>
+    <th:block th:replace="${contenu}"/>
+</main>
+</body>
+</html>

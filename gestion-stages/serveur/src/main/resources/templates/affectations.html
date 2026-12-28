@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/gabarit :: page('Affectations', 'affectations', ~{::main/content()})}">
+<body>
+<main>
+    <h1>Affecter un encadrant</h1>
+    <p class="vide" th:if="${etudiants.empty or enseignants.empty}">Ajoutez d'abord un étudiant et un enseignant.</p>
+    <ul class="affectations" th:unless="${etudiants.empty or enseignants.empty}">
+        <li th:each="etudiant : ${etudiants}" th:classappend="${etudiant.encadrant} ? 'reliee'">
+            <div><strong th:text="${etudiant.nomComplet}">Nom</strong><small th:text="|${etudiant.matricule} · ${etudiant.filiere}|">Matricule</small></div>
+            <form method="post" th:action="@{/admin/affectations}">
+                <input type="hidden" name="etudiantId" th:value="${etudiant.id}">
+                <select name="enseignantId" required th:attr="aria-label=|Encadrant de ${etudiant.nomComplet}|">
+                    <option value="">Choisir un encadrant</option>
+                    <option th:each="enseignant : ${enseignants}" th:value="${enseignant.id}"
+                            th:text="|${enseignant.nomComplet} (${enseignant.specialite})|"
+                            th:selected="${etudiant.encadrant != null and etudiant.encadrant.id == enseignant.id}">Enseignant</option>
+                </select>
+                <button class="bouton discret" type="submit">Affecter</button>
+            </form>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

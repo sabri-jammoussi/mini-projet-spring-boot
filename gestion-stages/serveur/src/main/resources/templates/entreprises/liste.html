@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/gabarit :: page('Entreprises', 'entreprises', ~{::main/content()})}">
+<body>
+<main>
+    <div class="titre"><h1>Entreprises d'accueil</h1><a class="bouton" th:href="@{/admin/entreprises/nouveau}">Ajouter une entreprise</a></div>
+    <p class="vide" th:if="${entreprises.empty}">Aucune entreprise pour le moment.</p>
+    <div class="defilement" th:unless="${entreprises.empty}">
+        <table>
+            <thead><tr><th>Raison sociale</th><th>Secteur</th><th>Ville</th><th>E-mail</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="entreprise : ${entreprises}">
+                <td><strong th:text="${entreprise.raisonSociale}">Nom</strong></td>
+                <td th:text="${entreprise.secteur}">Secteur</td>
+                <td th:text="${entreprise.ville}">Ville</td>
+                <td th:text="${entreprise.email}">E-mail</td>
+                <td class="actions">
+                    <a th:href="@{/admin/entreprises/{id}(id=${entreprise.id})}" th:attr="aria-label=|Modifier ${entreprise.raisonSociale}|">Modifier</a>
+                    <form th:replace="~{fragments/elements :: suppression(@{/admin/entreprises/{id}/suppression(id=${entreprise.id})}, ${entreprise.raisonSociale})}"></form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

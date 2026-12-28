@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/gabarit :: page('Tableau de bord', 'accueil', ~{::main/content()})}">
+<body>
+<main>
+    <h1>Tableau de bord</h1>
+    <dl class="afficheur">
+        <div><dt>Stages enregistrés</dt><dd th:text="${stats.totalStages}">0</dd></div>
+        <div><dt>Avancement moyen</dt><dd th:text="|${stats.pourcentageMoyen} %|">0 %</dd></div>
+        <div><dt>Étudiants sans stage</dt><dd th:text="${stats.etudiantsSansStage}">0</dd></div>
+        <div><dt>Étudiants sans encadrant</dt><dd th:text="${stats.etudiantsSansEncadrant}">0</dd></div>
+    </dl>
+    <div class="colonnes trio">
+        <section th:replace="~{fragments/elements :: barres('Stages par statut', ${stats.parStatut}, ${stats.totalStages})}"></section>
+        <section th:replace="~{fragments/elements :: barres('Stages ayant franchi chaque étape', ${stats.parEtape}, ${stats.totalStages})}"></section>
+        <section th:replace="~{fragments/elements :: barres('Stages par entreprise', ${stats.parEntreprise}, ${stats.totalStages})}"></section>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+name: gestion-stages
+
+services:
+  base:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: stages
+      POSTGRES_USER: stages
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-stages}
+    volumes:
+      - donnees:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stages"]
+      interval: 5s
+      retries: 10
+
+  serveur:
+    build: serveur
+    environment:
+      TZ: Africa/Tunis
+      SPRING_DATASOURCE_URL: jdbc:postgresql://base:5432/stages
+      SPRING_DATASOURCE_USERNAME: stages
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-stages}
+    ports:
+      - "8080:8080"
+    depends_on:
+      base:
+        condition: service_healthy
+
+  client:
+    build: client
+    ports:
+      - "5173:80"
+    depends_on:
+      - serveur
+
+volumes:
+  donnees:

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/gabarit :: page(${id} ? 'Modifier une entreprise' : 'Ajouter une entreprise', 'entreprises', ~{::main/content()})}">
+<body>
+<main>
+    <h1 th:text="${id} ? 'Modifier une entreprise' : 'Ajouter une entreprise'">Ajouter une entreprise</h1>
+    <form class="panneau formulaire" method="post" th:object="${saisie}"
+          th:action="${id} ? @{/admin/entreprises/{id}(id=${id})} : @{/admin/entreprises}">
+        <th:block th:replace="~{fragments/elements :: erreursGlobales}"/>
+        <div th:replace="~{fragments/elements :: champ('Raison sociale', 'raisonSociale', 'text')}"></div>
+        <div th:replace="~{fragments/elements :: champ('Secteur', 'secteur', 'text')}"></div>
+        <div th:replace="~{fragments/elements :: champ('Ville', 'ville', 'text')}"></div>
+        <div th:replace="~{fragments/elements :: champ('E-mail', 'email', 'email')}"></div>
+        <div class="commandes">
+            <button class="bouton" type="submit">Enregistrer</button>
+            <a th:href="@{/admin/entreprises}">Annuler</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

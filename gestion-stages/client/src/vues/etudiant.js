@@ -1,0 +1,50 @@
+import { api } from '../api.js';
+import { avancements, champ, entete, heure, journal, livrables, observations } from '../composants.js';
+import { html } from '../html.js';
+
+export async function etudiant(id) {
+  let stage = await api.monStage(id);
+
+  const appliquer = (message, commande) => async (donnees) => {
+    stage = await commande(id, donnees);
+    return message;
+  };
+
+  return {
+    titre: 'Mon stage',
+    rendu: () => html`
+      <h1>${stage.sujet}</h1>
+      ${entete(stage)}
+      <div class="colonnes">
+        <section class="panneau">
+          <h2>Mon avancement</h2>
+          <form data-action="declarerAvancement">
+            ${champ('Pourcentage réalisé', 'pourcentage', html`<input type="number" name="pourcentage" min="0" max="100" value="${stage.pourcentage}" required>`)}
+            ${champ('Travaux réalisés', 'travaux', html`<textarea name="travaux" maxlength="1000" required></textarea>`)}
+            <button class="bouton">Déclarer</button>
+          </form>
+          ${avancements(stage)}
+        </section>
+        <section class="panneau">
+          <h2>Mes livrables</h2>
+          <form data-action="deposerLivrable">
+            ${champ('Titre', 'titre', html`<input name="titre" maxlength="150" required>`)}
+            ${champ('Lien', 'lien', html`<input type="url" name="lien" maxlength="500" placeholder="https://">`)}
+            ${champ('Description', 'description', html`<textarea name="description" maxlength="1000"></textarea>`)}
+            <button class="bouton">Déposer</button>
+          </form>
+          ${livrables(stage)}
+        </section>
+        <section class="panneau"><h2>Observations de mon encadrant</h2>${observations(stage)}</section>
+        <section class="panneau">
+          <h2>Mes réunions</h2>
+          ${journal(stage.reunions, 'Aucune réunion planifiée.', (r) => html`
+            <strong>${r.objet}</strong><time>${heure(r.dateHeure)}</time><p>${r.lieu}</p>${r.compteRendu && html`<p>${r.compteRendu}</p>`}`)}
+        </section>
+      </div>`,
+    actions: {
+      declarerAvancement: appliquer('Avancement déclaré.', api.declarerAvancement),
+      deposerLivrable: appliquer('Livrable déposé.', api.deposerLivrable),
+    },
+  };
+}

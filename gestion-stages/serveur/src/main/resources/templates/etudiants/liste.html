@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/gabarit :: page('Étudiants', 'etudiants', ~{::main/content()})}">
+<body>
+<main>
+    <div class="titre"><h1>Étudiants</h1><a class="bouton" th:href="@{/admin/etudiants/nouveau}">Ajouter un étudiant</a></div>
+    <p class="vide" th:if="${etudiants.empty}">Aucun étudiant pour le moment.</p>
+    <div class="defilement" th:unless="${etudiants.empty}">
+        <table>
+            <thead><tr><th>Matricule</th><th>Nom</th><th>Filière</th><th>E-mail</th><th>Encadrant</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="etudiant : ${etudiants}">
+                <td th:text="${etudiant.matricule}">IIT-0000</td>
+                <td><strong th:text="${etudiant.nomComplet}">Nom</strong></td>
+                <td th:text="${etudiant.filiere}">Filière</td>
+                <td th:text="${etudiant.email}">E-mail</td>
+                <td><span th:if="${etudiant.encadrant}" th:text="${etudiant.encadrant.nomComplet}">Encadrant</span><a th:unless="${etudiant.encadrant}" th:href="@{/admin/affectations}">À affecter</a></td>
+                <td class="actions">
+                    <a th:href="@{/admin/etudiants/{id}(id=${etudiant.id})}" th:attr="aria-label=|Modifier ${etudiant.nomComplet}|">Modifier</a>
+                    <form th:replace="~{fragments/elements :: suppression(@{/admin/etudiants/{id}/suppression(id=${etudiant.id})}, ${etudiant.nomComplet})}"></form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
