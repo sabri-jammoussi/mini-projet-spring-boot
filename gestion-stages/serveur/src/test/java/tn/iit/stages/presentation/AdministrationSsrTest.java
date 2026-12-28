@@ -2,6 +2,7 @@ package tn.iit.stages.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +34,7 @@ import tn.iit.stages.domaine.repository.StageRepository;
 @SpringBootTest(properties = "app.demo=false")
 @AutoConfigureMockMvc
 @Transactional
+@WithMockUser(roles = "ADMIN")
 class AdministrationSsrTest {
 
     @Autowired
@@ -70,14 +73,14 @@ class AdministrationSsrTest {
 
     @Test
     void uneSaisieInvalideRevientAuFormulaire() throws Exception {
-        navigateur.perform(post("/admin/etudiants").param("nom", "").param("email", "pas-un-email"))
+        navigateur.perform(post("/admin/etudiants").with(csrf()).param("nom", "").param("email", "pas-un-email"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrors("saisie", "nom", "email", "matricule"));
     }
 
     @Test
     void unMatriculeDejaPrisEstSignaleDansLeFormulaire() throws Exception {
-        navigateur.perform(post("/admin/etudiants").param("matricule", "S-1").param("nom", "A").param("prenom", "B")
+        navigateur.perform(post("/admin/etudiants").with(csrf()).param("matricule", "S-1").param("nom", "A").param("prenom", "B")
                         .param("email", "autre@iit.example").param("filiere", "GI"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Ce matricule est déjà attribué.")));
@@ -85,7 +88,7 @@ class AdministrationSsrTest {
 
     @Test
     void uneDateIllisibleRevientAuFormulaire() throws Exception {
-        navigateur.perform(post("/admin/stages").param("etudiantId", etudiant.getId().toString())
+        navigateur.perform(post("/admin/stages").with(csrf()).param("etudiantId", etudiant.getId().toString())
                         .param("entrepriseId", entreprise.getId().toString()).param("sujet", "Sujet")
                         .param("dateDebut", "demain").param("dateFin", "2027-06-01"))
                 .andExpect(status().isOk())
@@ -94,7 +97,7 @@ class AdministrationSsrTest {
 
     @Test
     void unStageSEnregistreDepuisLeFormulaire() throws Exception {
-        navigateur.perform(post("/admin/stages").param("etudiantId", etudiant.getId().toString())
+        navigateur.perform(post("/admin/stages").with(csrf()).param("etudiantId", etudiant.getId().toString())
                         .param("entrepriseId", entreprise.getId().toString()).param("sujet", "Sujet")
                         .param("dateDebut", "2027-02-01").param("dateFin", "2027-06-01"))
                 .andExpect(redirectedUrl("/admin/stages"));
@@ -104,7 +107,7 @@ class AdministrationSsrTest {
 
     @Test
     void lAdministrateurAffecteUnEncadrant() throws Exception {
-        navigateur.perform(post("/admin/affectations").param("etudiantId", etudiant.getId().toString())
+        navigateur.perform(post("/admin/affectations").with(csrf()).param("etudiantId", etudiant.getId().toString())
                         .param("enseignantId", enseignant.getId().toString()))
                 .andExpect(redirectedUrl("/admin/affectations"));
 
@@ -115,7 +118,7 @@ class AdministrationSsrTest {
     void uneEntrepriseUtiliseeNeSeSupprimePas() throws Exception {
         creerStage();
 
-        navigateur.perform(post("/admin/entreprises/{id}/suppression", entreprise.getId()))
+        navigateur.perform(post("/admin/entreprises/{id}/suppression", entreprise.getId()).with(csrf()))
                 .andExpect(flash().attributeExists("echec"));
 
         assertThat(entreprises.findById(entreprise.getId())).isPresent();

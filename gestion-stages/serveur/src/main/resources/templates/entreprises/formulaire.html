@@ -3,7 +3,8 @@
       th:replace="~{fragments/gabarit :: page(${id} ? 'Modifier une entreprise' : 'Ajouter une entreprise', 'entreprises', ~{::main/content()})}">
 <body>
 <main>
-    <h1 th:text="${id} ? 'Modifier une entreprise' : 'Ajouter une entreprise'">Ajouter une entreprise</h1>
+    <a class="retour" th:href="@{/admin/entreprises}"><svg th:replace="~{fragments/elements :: icone('gauche')}"></svg>Entreprises d'accueil</a>
+    <div class="titre"><h1 th:text="${id} ? 'Modifier une entreprise' : 'Ajouter une entreprise'">Ajouter une entreprise</h1></div>
     <form class="panneau formulaire" method="post" th:object="${saisie}"
           th:action="${id} ? @{/admin/entreprises/{id}(id=${id})} : @{/admin/entreprises}">
         <th:block th:replace="~{fragments/elements :: erreursGlobales}"/>
@@ -13,7 +14,7 @@
         <div th:replace="~{fragments/elements :: champ('E-mail', 'email', 'email')}"></div>
         <div class="commandes">
             <button class="bouton" type="submit">Enregistrer</button>
-            <a th:href="@{/admin/entreprises}">Annuler</a>
+            <a class="bouton discret" th:href="@{/admin/entreprises}">Annuler</a>
         </div>
     </form>
 </main>

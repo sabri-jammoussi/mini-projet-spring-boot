@@ -17,7 +17,7 @@ Chaque stage est représenté comme une ligne de transport. Ses cinq stations so
 
 ![Tableau de bord de l'administrateur](docs/captures/tableau-de-bord.png)
 
-Les personnes et les entreprises visibles sur ces captures sont fictives.
+Les stages, les entreprises et les adresses e-mail visibles sur ces captures sont fictifs.
 
 ## Démarrage rapide
 
@@ -59,10 +59,14 @@ Sous Linux ou macOS, remplacer `.\mvnw.cmd` par `./mvnw`.
 
 | Espace | Adresse |
 |---|---|
-| Administrateur | http://localhost:8080/admin |
+| Administrateur (connexion demandée) | http://localhost:5173/admin |
 | Encadrant et étudiant | http://localhost:5173 |
 
-Les ports 8080 et 5173 doivent être libres. Au premier démarrage, des données fictives remplissent la base.
+Pour ouvrir un espace, chercher par exemple « Zayeni » côté encadrant ou « Sabri » côté étudiant.
+
+Toute l'application se trouve à une seule adresse. Le client sert l'interface CSR et relaie `/api` et les pages SSR de l'administration vers Spring Boot : Vite s'en charge en développement, nginx avec Docker.
+
+Le port 5173 doit être libre, ainsi que le port 8080 sans Docker. Au premier démarrage, des données fictives remplissent la base.
 
 ## Technologies
 
@@ -71,6 +75,7 @@ Les ports 8080 et 5173 doivent être libres. Au premier démarrage, des données
 | Serveur | Java 17, Spring Boot 4.1, Spring MVC, Thymeleaf |
 | Persistance | Spring Data JPA, Hibernate, PostgreSQL 17 (H2 en développement) |
 | Validation | Bean Validation |
+| Sécurité | Spring Security, mot de passe haché avec BCrypt |
 | Client | JavaScript sans framework, `fetch`, Vite |
 | Tests | JUnit, MockMvc, ArchUnit |
 | Déploiement | Docker Compose, nginx |
@@ -104,7 +109,7 @@ flowchart TD
 
 | Verbe | URI | Rôle |
 |---|---|---|
-| GET | `/api/enseignants` | Lister les enseignants |
+| GET | `/api/enseignants?recherche=` | Chercher un enseignant par son nom, ou tous les lister sans paramètre |
 | GET | `/api/enseignants/{id}` | Consulter un enseignant |
 | GET | `/api/enseignants/{id}/etudiants` | Consulter les étudiants affectés |
 | GET | `/api/enseignants/{id}/stages/{stageId}` | Consulter le suivi d'un stage |
@@ -113,7 +118,7 @@ flowchart TD
 | DELETE | `/api/enseignants/{id}/stages/{stageId}/reunions/{reunionId}` | Annuler une réunion |
 | POST | `/api/enseignants/{id}/stages/{stageId}/observations` | Ajouter une observation ou une recommandation |
 | PUT | `/api/enseignants/{id}/stages/{stageId}/etapes/{etape}/validation` | Valider une étape |
-| GET | `/api/etudiants` | Lister les étudiants |
+| GET | `/api/etudiants?recherche=` | Chercher un étudiant par son nom ou son matricule, ou tous les lister sans paramètre |
 | GET | `/api/etudiants/{id}/stage` | Consulter son stage |
 | POST | `/api/etudiants/{id}/stage/avancements` | Déclarer son avancement |
 | POST | `/api/etudiants/{id}/stage/livrables` | Déposer un livrable |
@@ -128,16 +133,17 @@ Depuis `gestion-stages/serveur` :
 .\mvnw.cmd test
 ```
 
-Les 29 tests couvrent l'architecture, les règles métier, la persistance, les pages SSR et l'API REST.
+Les 39 tests couvrent l'architecture, les règles métier, la persistance, la connexion, les pages SSR et l'API REST.
 
 ## Configuration
 
 | Réglage | Où | Valeur par défaut |
 |---|---|---|
 | Mot de passe de la base | Variable `DB_PASSWORD`, lue par Docker Compose | `stages`, pour une démonstration seulement |
+| Compte administrateur | `app.admin.email` et `app.admin.password-hash` (empreinte BCrypt) dans `application.yml` | Un seul compte |
 | Données fictives | `app.demo` dans `application.yml` | `true` |
 | Adresse du client | `app.client-url` dans `application.yml` | `http://localhost:5173` |
 
 ## Limite connue
 
-L'application n'a pas d'authentification, car le sujet n'en demande pas : l'utilisateur choisit son profil dans une liste.
+Seul l'espace d'administration est protégé par une connexion. Les encadrants et les étudiants ouvrent leur espace en cherchant leur nom, et l'API REST reste ouverte, car le sujet ne demande pas d'authentification.

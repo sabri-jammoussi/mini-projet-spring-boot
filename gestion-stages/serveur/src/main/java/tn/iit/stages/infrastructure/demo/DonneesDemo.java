@@ -48,10 +48,14 @@ class DonneesDemo implements ApplicationRunner {
         LocalDate jour = LocalDate.now();
         LocalDateTime maintenant = LocalDateTime.now();
 
-        Enseignant leila = enseignants.save(
-                new Enseignant("Mansour", "Leïla", "leila.mansour@iit.example", "Génie logiciel"));
-        Enseignant karim = enseignants.save(
-                new Enseignant("Trabelsi", "Karim", "karim.trabelsi@iit.example", "Réseaux et systèmes"));
+        Enseignant zayeni = enseignants.save(
+                new Enseignant("Zayeni", "Mohamed", "mohamed.zayeni@iit.example", "Génie logiciel"));
+        Enseignant manaa = enseignants.save(
+                new Enseignant("Manaa", "Mohamed", "mohamed.manaa@iit.example", "Réseaux et systèmes"));
+        Enseignant abelmoula = enseignants.save(
+                new Enseignant("Abelmoula", "Karim", "karim.abelmoula@iit.example", "Data science"));
+        Enseignant taktak = enseignants.save(
+                new Enseignant("Taktak", "Said", "said.taktak@iit.example", "Bases de données"));
 
         Entreprise atlas = entreprises.save(
                 new Entreprise("Atlas Logiciels", "Édition logicielle", "Sfax", "rh@atlas.example"));
@@ -60,13 +64,16 @@ class DonneesDemo implements ApplicationRunner {
         Entreprise oliveraie = entreprises.save(
                 new Entreprise("Oliveraie Connectée", "Agritech", "Sousse", "contact@oliveraie.example"));
 
-        Etudiant amine = etudiant("IIT-2601", "Ben Salah", "Amine", "amine.bensalah@iit.example", "Génie informatique", leila);
-        Etudiant sarra = etudiant("IIT-2602", "Gharbi", "Sarra", "sarra.gharbi@iit.example", "Génie informatique", leila);
-        Etudiant youssef = etudiant("IIT-2603", "Jaziri", "Youssef", "youssef.jaziri@iit.example", "Data science", karim);
-        Etudiant ines = etudiant("IIT-2604", "Kallel", "Inès", "ines.kallel@iit.example", "Data science", leila);
-        etudiant("IIT-2605", "Mzoughi", "Rami", "rami.mzoughi@iit.example", "Génie informatique", null);
+        Etudiant sabri = etudiant("IIT-2601", "Jammoussi", "Sabri", "sabri.jammoussi@iit.example", "Génie informatique", zayeni);
+        Etudiant hassen = etudiant("IIT-2602", "Charfi", "Hassen", "hassen.charfi@iit.example", "Génie informatique", zayeni);
+        Etudiant mahdi = etudiant("IIT-2603", "Masmoudi", "Mahdi", "mahdi.masmoudi@iit.example", "Data science", manaa);
+        Etudiant ahmed = etudiant("IIT-2604", "Rekik", "Ahmed", "ahmed.rekik@iit.example", "Data science", zayeni);
+        etudiant("IIT-2605", "Gaddour", "Melek", "melek.gaddour@iit.example", "Génie informatique", null);
+        etudiant("IIT-2606", "Guidara", "Najemdine", "najemdine.guidara@iit.example", "Génie informatique", abelmoula);
+        etudiant("IIT-2607", "Ayedi", "Taha", "taha.ayedi@iit.example", "Data science", taktak);
+        etudiant("IIT-2608", "Abid", "Ahmed", "ahmed.abid@iit.example", "Génie informatique", abelmoula);
 
-        Stage plateforme = new Stage(amine, atlas, "Refonte du portail client en Spring Boot",
+        Stage plateforme = new Stage(sabri, atlas, "Refonte du portail client en Spring Boot",
                 jour.minusWeeks(9), jour.plusWeeks(7));
         franchir(plateforme, 2, jour.minusWeeks(8));
         plateforme.declarerAvancement(20, "Prise en main du code existant et recueil des besoins.", maintenant.minusWeeks(7));
@@ -79,17 +86,17 @@ class DonneesDemo implements ApplicationRunner {
         plateforme.planifierReunion(maintenant.plusDays(4).withHour(14).withMinute(30), "Revue de mi-parcours", "Visioconférence", null);
         stages.save(plateforme);
 
-        Stage supervision = new Stage(sarra, medina, "Supervision d'une grappe de conteneurs",
+        Stage supervision = new Stage(hassen, medina, "Supervision d'une grappe de conteneurs",
                 jour.plusWeeks(3), jour.plusWeeks(19));
         stages.save(supervision);
 
-        Stage irrigation = new Stage(youssef, oliveraie, "Prévision des besoins en irrigation",
+        Stage irrigation = new Stage(mahdi, oliveraie, "Prévision des besoins en irrigation",
                 jour.minusWeeks(22), jour.minusWeeks(3));
         franchir(irrigation, 5, jour.minusWeeks(20));
         irrigation.declarerAvancement(100, "Rapport remis et soutenance passée.", maintenant.minusWeeks(3));
         stages.save(irrigation);
 
-        Stage recommandation = new Stage(ines, atlas, "Moteur de recommandation de produits",
+        Stage recommandation = new Stage(ahmed, atlas, "Moteur de recommandation de produits",
                 jour.minusWeeks(5), jour.plusWeeks(11));
         franchir(recommandation, 1, jour.minusWeeks(4));
         recommandation.declarerAvancement(15, "Étude comparative des algorithmes.", maintenant.minusWeeks(1));

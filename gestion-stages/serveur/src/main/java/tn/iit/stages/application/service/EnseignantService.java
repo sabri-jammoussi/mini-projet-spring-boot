@@ -29,6 +29,13 @@ public class EnseignantService {
         return enseignants.findAllByOrderByNomAscPrenomAsc().stream().map(EnseignantVue::de).toList();
     }
 
+    public List<EnseignantVue> rechercher(String recherche) {
+        return enseignants.findAllByOrderByNomAscPrenomAsc().stream()
+                .filter(enseignant -> enseignant.correspondA(recherche))
+                .map(EnseignantVue::de)
+                .toList();
+    }
+
     public EnseignantVue consulter(Long id) {
         return EnseignantVue.de(trouver(id));
     }

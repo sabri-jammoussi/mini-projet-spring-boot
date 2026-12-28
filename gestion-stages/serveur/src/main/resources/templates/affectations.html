@@ -3,11 +3,14 @@
       th:replace="~{fragments/gabarit :: page('Affectations', 'affectations', ~{::main/content()})}">
 <body>
 <main>
-    <h1>Affecter un encadrant</h1>
+    <div class="titre"><div><h1>Affecter un encadrant</h1><p class="chapo">Chaque étudiant est suivi par un enseignant.</p></div></div>
     <p class="vide" th:if="${etudiants.empty or enseignants.empty}">Ajoutez d'abord un étudiant et un enseignant.</p>
     <ul class="affectations" th:unless="${etudiants.empty or enseignants.empty}">
         <li th:each="etudiant : ${etudiants}" th:classappend="${etudiant.encadrant} ? 'reliee'">
-            <div><strong th:text="${etudiant.nomComplet}">Nom</strong><small th:text="|${etudiant.matricule} · ${etudiant.filiere}|">Matricule</small></div>
+            <div class="personne">
+                <span th:replace="~{fragments/elements :: avatar(${etudiant.id}, ${#strings.substring(etudiant.prenom, 0, 1) + #strings.substring(etudiant.nom, 0, 1)})}"></span>
+                <div><strong th:text="${etudiant.nomComplet}">Nom</strong><small th:text="|${etudiant.matricule} · ${etudiant.filiere}|">Matricule</small></div>
+            </div>
             <form method="post" th:action="@{/admin/affectations}">
                 <input type="hidden" name="etudiantId" th:value="${etudiant.id}">
                 <select name="enseignantId" required th:attr="aria-label=|Encadrant de ${etudiant.nomComplet}|">

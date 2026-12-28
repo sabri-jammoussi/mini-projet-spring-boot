@@ -3,21 +3,23 @@
       th:replace="~{fragments/gabarit :: page('Entreprises', 'entreprises', ~{::main/content()})}">
 <body>
 <main>
-    <div class="titre"><h1>Entreprises d'accueil</h1><a class="bouton" th:href="@{/admin/entreprises/nouveau}">Ajouter une entreprise</a></div>
+    <div class="titre">
+        <h1>Entreprises d'accueil <span class="compte" th:text="${entreprises.size()}">0</span></h1>
+        <a class="bouton" th:href="@{/admin/entreprises/nouveau}"><svg th:replace="~{fragments/elements :: icone('plus')}"></svg>Ajouter une entreprise</a>
+    </div>
     <p class="vide" th:if="${entreprises.empty}">Aucune entreprise pour le moment.</p>
     <div class="defilement" th:unless="${entreprises.empty}">
         <table>
-            <thead><tr><th>Raison sociale</th><th>Secteur</th><th>Ville</th><th>E-mail</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Entreprise</th><th>Secteur</th><th>Ville</th><th>Actions</th></tr></thead>
             <tbody>
             <tr th:each="entreprise : ${entreprises}">
-                <td><strong th:text="${entreprise.raisonSociale}">Nom</strong></td>
-                <td th:text="${entreprise.secteur}">Secteur</td>
-                <td th:text="${entreprise.ville}">Ville</td>
-                <td th:text="${entreprise.email}">E-mail</td>
-                <td class="actions">
-                    <a th:href="@{/admin/entreprises/{id}(id=${entreprise.id})}" th:attr="aria-label=|Modifier ${entreprise.raisonSociale}|">Modifier</a>
+                <td><div class="personne"><span th:replace="~{fragments/elements :: avatar(${entreprise.id}, ${#strings.substring(entreprise.raisonSociale, 0, 1)})}"></span><div><strong th:text="${entreprise.raisonSociale}">Nom</strong><small th:text="${entreprise.email}">Détail</small></div></div></td>
+                <td data-titre="Secteur" th:text="${entreprise.secteur}">Secteur</td>
+                <td data-titre="Ville" th:text="${entreprise.ville}">Ville</td>
+                <td><div class="actions">
+                    <a class="lien" th:href="@{/admin/entreprises/{id}(id=${entreprise.id})}" th:attr="aria-label=|Modifier ${entreprise.raisonSociale}|"><svg th:replace="~{fragments/elements :: icone('crayon')}"></svg>Modifier</a>
                     <form th:replace="~{fragments/elements :: suppression(@{/admin/entreprises/{id}/suppression(id=${entreprise.id})}, ${entreprise.raisonSociale})}"></form>
-                </td>
+                </div></td>
             </tr>
             </tbody>
         </table>

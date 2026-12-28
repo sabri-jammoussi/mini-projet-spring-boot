@@ -3,16 +3,43 @@
       th:replace="~{fragments/gabarit :: page('Tableau de bord', 'accueil', ~{::main/content()})}">
 <body>
 <main>
-    <h1>Tableau de bord</h1>
-    <dl class="afficheur">
-        <div><dt>Stages enregistrés</dt><dd th:text="${stats.totalStages}">0</dd></div>
-        <div><dt>Avancement moyen</dt><dd th:text="|${stats.pourcentageMoyen} %|">0 %</dd></div>
-        <div><dt>Étudiants sans stage</dt><dd th:text="${stats.etudiantsSansStage}">0</dd></div>
-        <div><dt>Étudiants sans encadrant</dt><dd th:text="${stats.etudiantsSansEncadrant}">0</dd></div>
+    <div class="titre">
+        <div><h1>Tableau de bord</h1><p class="chapo">Où en sont les stages aujourd'hui.</p></div>
+        <a class="bouton" th:href="@{/admin/stages/nouveau}"><svg th:replace="~{fragments/elements :: icone('plus')}"></svg>Enregistrer un stage</a>
+    </div>
+    <dl class="indicateurs">
+        <div class="panneau indicateur">
+            <dt>Stages enregistrés<svg th:replace="~{fragments/elements :: icone('stage')}"></svg></dt>
+            <dd th:text="${stats.totalStages}">0</dd>
+            <dd class="suite"><a th:href="@{/admin/stages}">Voir les stages</a></dd>
+        </div>
+        <div class="panneau indicateur">
+            <dt>Avancement moyen<svg th:replace="~{fragments/elements :: icone('tendance')}"></svg></dt>
+            <dd><span th:text="${stats.pourcentageMoyen}">0</span><small> %</small></dd>
+            <dd class="suite"><span class="jauge" th:style="|--part:${stats.pourcentageMoyen}%|"></span></dd>
+        </div>
+        <div class="panneau indicateur" th:classappend="${stats.etudiantsSansStage > 0} ? 'a-traiter'">
+            <dt>Étudiants sans stage<svg th:replace="~{fragments/elements :: icone('etudiant')}"></svg></dt>
+            <dd th:text="${stats.etudiantsSansStage}">0</dd>
+            <dd class="suite"><a th:href="@{/admin/etudiants}">Voir les étudiants</a></dd>
+        </div>
+        <div class="panneau indicateur" th:classappend="${stats.etudiantsSansEncadrant > 0} ? 'a-traiter'">
+            <dt>Étudiants sans encadrant<svg th:replace="~{fragments/elements :: icone('affectation')}"></svg></dt>
+            <dd th:text="${stats.etudiantsSansEncadrant}">0</dd>
+            <dd class="suite"><a th:href="@{/admin/affectations}">Affecter un encadrant</a></dd>
+        </div>
     </dl>
-    <div class="colonnes trio">
+    <section class="afficheur">
+        <h2>Stages ayant franchi chaque étape</h2>
+        <ol class="quais">
+            <li th:each="etape : ${stats.parEtape}" th:title="|${etape.libelle} : ${etape.nombre} sur ${stats.totalStages}|"
+                th:style="|--part:${stats.totalStages == 0 ? 0 : etape.nombre * 100 / stats.totalStages}|">
+                <b th:text="${etape.nombre}">0</b><span class="colonne"></span><span class="nom" th:text="${etape.libelle}">Étape</span>
+            </li>
+        </ol>
+    </section>
+    <div class="colonnes">
         <section th:replace="~{fragments/elements :: barres('Stages par statut', ${stats.parStatut}, ${stats.totalStages})}"></section>
-        <section th:replace="~{fragments/elements :: barres('Stages ayant franchi chaque étape', ${stats.parEtape}, ${stats.totalStages})}"></section>
         <section th:replace="~{fragments/elements :: barres('Stages par entreprise', ${stats.parEntreprise}, ${stats.totalStages})}"></section>
     </div>
 </main>

@@ -4,12 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="|${titre} · Ligne de stage|">Ligne de stage</title>
-    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/logo.svg}">
+    <link rel="stylesheet" th:href="@{/css/systeme.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=2)}">
 </head>
-<body>
+<body class="avec-rail">
 <a class="evitement" href="#contenu">Aller au contenu</a>
-<header class="rail">
-    <a class="enseigne" th:href="@{/admin}">Ligne de stage<small>Administration pédagogique</small></a>
+<div class="barre-mobile">
+    <a class="enseigne" th:href="@{/admin}"><img th:src="@{/logo.svg}" width="32" height="32" alt="">Ligne de stage</a>
+    <button type="button" popovertarget="rail"><svg th:replace="~{fragments/elements :: icone('menu')}"></svg>Menu</button>
+</div>
+<header class="rail" id="rail" popover>
+    <a class="enseigne" th:href="@{/admin}"><img th:src="@{/logo.svg}" width="36" height="36" alt=""><span>Ligne de stage<small>Administration pédagogique</small></span></a>
     <nav aria-label="Rubriques">
         <ol class="stations">
             <li><a th:href="@{/admin}" th:attrappend="aria-current=${rubrique == 'accueil'} ? 'page'">Tableau de bord</a></li>
@@ -20,7 +26,12 @@
             <li><a th:href="@{/admin/stages}" th:attrappend="aria-current=${rubrique == 'stages'} ? 'page'">Stages</a></li>
         </ol>
     </nav>
-    <a class="correspondance" th:href="${clientUrl}">Espace encadrants et étudiants</a>
+    <div class="pied-rail">
+        <a th:href="${clientUrl}"><svg th:replace="~{fragments/elements :: icone('externe')}"></svg>Espace encadrants et étudiants</a>
+        <form method="post" th:action="@{/deconnexion}">
+            <button type="submit"><svg th:replace="~{fragments/elements :: icone('sortie')}"></svg>Se déconnecter</button>
+        </form>
+    </div>
 </header>
 <main id="contenu">
     <p class="avis succes" role="status" th:if="${succes}" th:text="${succes}"></p>

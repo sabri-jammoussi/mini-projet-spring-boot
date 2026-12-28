@@ -23,3 +23,7 @@ server:
 app:
   client-url: http://localhost:5173
   demo: true
+  admin:
+    email: sabrijm123@gmail.com
+    # Empreinte BCrypt : le mot de passe lui-même n'est écrit nulle part.
+    password-hash: "$2a$10$ZFFXePmwnGq3q5mJPyCl1e3aSlrcMM9QmLk0SNVvxwU0heoADCVFi"

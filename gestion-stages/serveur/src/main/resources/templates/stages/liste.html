@@ -3,7 +3,10 @@
       th:replace="~{fragments/gabarit :: page('Stages', 'stages', ~{::main/content()})}">
 <body>
 <main>
-    <div class="titre"><h1>Stages</h1><a class="bouton" th:href="@{/admin/stages/nouveau}">Enregistrer un stage</a></div>
+    <div class="titre">
+        <h1>Stages <span class="compte" th:text="${stages.size()}">0</span></h1>
+        <a class="bouton" th:href="@{/admin/stages/nouveau}"><svg th:replace="~{fragments/elements :: icone('plus')}"></svg>Enregistrer un stage</a>
+    </div>
     <p class="vide" th:if="${stages.empty}">Aucun stage pour le moment.</p>
     <ul class="lignes">
         <li th:each="stage : ${stages}">

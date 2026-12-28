@@ -22,9 +22,9 @@ async function appeler(methode, chemin, corps) {
 const stageEncadre = (enseignant, stage) => `/enseignants/${enseignant}/stages/${stage}`;
 
 export const api = {
-  enseignants: () => appeler('GET', '/enseignants'),
+  chercherEnseignants: (texte) => appeler('GET', `/enseignants?recherche=${encodeURIComponent(texte)}`),
   enseignant: (id) => appeler('GET', `/enseignants/${id}`),
-  etudiants: () => appeler('GET', '/etudiants'),
+  chercherEtudiants: (texte) => appeler('GET', `/etudiants?recherche=${encodeURIComponent(texte)}`),
 
   etudiantsEncadres: (id) => appeler('GET', `/enseignants/${id}/etudiants`),
   stageEncadre: (id, stage) => appeler('GET', stageEncadre(id, stage)),

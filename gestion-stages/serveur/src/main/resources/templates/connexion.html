@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion · Ligne de stage</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/logo.svg}">
+    <link rel="stylesheet" th:href="@{/css/systeme.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=2)}">
+</head>
+<body class="connexion">
+<aside class="vitrine">
+    <span class="enseigne"><img th:src="@{/logo.svg}" width="36" height="36" alt=""><span>Ligne de stage<small>Institut International de Technologie</small></span></span>
+    <svg class="plan" viewBox="0 0 590 360" role="img" aria-label="Les cinq étapes d'un stage, du démarrage à la soutenance">
+        <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M-60 120H150L240 210H330L420 300H680" stroke="#4262eb" opacity=".55"/>
+            <path d="M150 -60V420" stroke="#dfe5f5" opacity=".18"/>
+            <path d="M30 300H130L220 210H330L420 120H560" stroke="#f6a21a"/>
+        </g>
+        <circle cx="30" cy="300" r="9" fill="#0b1226" stroke="#f6a21a" stroke-width="5"/><text x="30" y="334" text-anchor="start">Démarrage</text>
+        <circle cx="175" cy="255" r="9" fill="#0b1226" stroke="#f6a21a" stroke-width="5"/><text x="192" y="278" text-anchor="start">Cahier des charges</text>
+        <circle cx="275" cy="210" r="9" fill="#0b1226" stroke="#f6a21a" stroke-width="5"/><text x="275" y="244" text-anchor="start">Réalisation</text>
+        <circle cx="375" cy="165" r="9" fill="#0b1226" stroke="#f6a21a" stroke-width="5"/><text x="392" y="188" text-anchor="start">Rapport</text>
+        <circle cx="560" cy="120" r="9" fill="#0b1226" stroke="#f6a21a" stroke-width="5"/><text x="560" y="96" text-anchor="end">Soutenance</text>
+        <circle class="train" r="7" fill="#fff"/>
+    </svg>
+    <p class="accroche">Chaque stage suit sa ligne, jusqu'à la soutenance.</p>
+</aside>
+<main>
+    <div class="acces">
+        <h1>Administration pédagogique</h1>
+        <p class="chapo">Connectez-vous pour gérer les stages.</p>
+        <form method="post" th:action="@{/connexion}">
+            <p class="avis echec" role="alert" th:if="${param.error}">E-mail ou mot de passe incorrect.</p>
+            <p class="avis succes" role="status" th:if="${param.logout}">Vous êtes déconnecté.</p>
+            <div>
+                <label for="email">E-mail</label>
+                <input id="email" type="email" name="email" autocomplete="username" required autofocus>
+            </div>
+            <div>
+                <label for="motDePasse">Mot de passe</label>
+                <input id="motDePasse" type="password" name="motDePasse" autocomplete="current-password" required>
+            </div>
+            <button class="bouton" type="submit">Se connecter</button>
+        </form>
+        <a th:href="${clientUrl}">Espace encadrants et étudiants</a>
+    </div>
+</main>
+</body>
+</html>

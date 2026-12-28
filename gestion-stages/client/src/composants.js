@@ -3,6 +3,13 @@ import { html } from './html.js';
 const FORMAT_JOUR = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
 const FORMAT_HEURE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 
+export const icone = (nom) => html`<svg class="icone" aria-hidden="true"><use href="/icones.svg#${nom}"></use></svg>`;
+
+export const avatar = ({ id, nomComplet }, taille = '') => html`
+  <span class="avatar teinte-${id % 6} ${taille}" aria-hidden="true">${nomComplet.split(' ').slice(0, 2).map((mot) => mot[0])}</span>`;
+
+export const jauge = (pourcentage) => html`<span class="jauge" style="--part:${pourcentage}%"></span>`;
+
 export const jour = (date) => FORMAT_JOUR.format(new Date(date.length === 10 ? `${date}T00:00` : date));
 export const heure = (date) => FORMAT_HEURE.format(new Date(date));
 
@@ -31,14 +38,14 @@ export const journal = (elements, vide, rendu) =>
     : html`<ul class="journal">${[...elements].reverse().map((element) => html`<li>${rendu(element)}</li>`)}</ul>`;
 
 export const entete = (stage) => html`
-  <section class="panneau">
+  <section class="afficheur">
     ${ligne(stage.etapes)}
     <dl class="identite">
       <div><dt>Étudiant</dt><dd>${stage.etudiant.nomComplet}</dd></div>
       <div><dt>Encadrant</dt><dd>${stage.etudiant.encadrant?.nomComplet ?? 'Non affecté'}</dd></div>
       <div><dt>Entreprise</dt><dd>${stage.entreprise.raisonSociale}, ${stage.entreprise.ville}</dd></div>
       <div><dt>Période</dt><dd>${jour(stage.dateDebut)} – ${jour(stage.dateFin)}</dd></div>
-      <div><dt>Avancement</dt><dd>${stage.pourcentage} %</dd></div>
+      <div><dt>Avancement</dt><dd>${stage.pourcentage} %${jauge(stage.pourcentage)}</dd></div>
       <div><dt>Statut</dt><dd>${statut(stage)}</dd></div>
     </dl>
   </section>`;

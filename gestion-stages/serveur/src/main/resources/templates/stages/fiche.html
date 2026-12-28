@@ -3,27 +3,28 @@
       th:replace="~{fragments/gabarit :: page(${stage.sujet}, 'stages', ~{::main/content()})}">
 <body>
 <main>
+    <a class="retour" th:href="@{/admin/stages}"><svg th:replace="~{fragments/elements :: icone('gauche')}"></svg>Stages</a>
     <div class="titre">
         <h1 th:text="${stage.sujet}">Sujet</h1>
         <div class="actions">
-            <a class="bouton discret" th:href="@{/admin/stages/{id}/modification(id=${stage.id})}">Modifier</a>
+            <a class="bouton discret" th:href="@{/admin/stages/{id}/modification(id=${stage.id})}"><svg th:replace="~{fragments/elements :: icone('crayon')}"></svg>Modifier</a>
             <form th:replace="~{fragments/elements :: suppression(@{/admin/stages/{id}/suppression(id=${stage.id})}, ${stage.sujet})}"></form>
         </div>
     </div>
-    <section class="panneau">
+    <section class="afficheur">
         <ol th:replace="~{fragments/elements :: ligne(${stage.etapes}, false)}"></ol>
         <dl class="identite">
             <div><dt>Étudiant</dt><dd th:text="${stage.etudiant.nomComplet}">Étudiant</dd></div>
             <div><dt>Encadrant</dt><dd th:text="${stage.etudiant.encadrant != null ? stage.etudiant.encadrant.nomComplet : 'Non affecté'}">Encadrant</dd></div>
             <div><dt>Entreprise</dt><dd th:text="|${stage.entreprise.raisonSociale}, ${stage.entreprise.ville}|">Entreprise</dd></div>
             <div><dt>Période</dt><dd th:text="|${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')} – ${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}|">Période</dd></div>
-            <div><dt>Avancement</dt><dd th:text="|${stage.pourcentage} %|">0 %</dd></div>
+            <div><dt>Avancement</dt><dd><span th:text="|${stage.pourcentage} %|">0 %</span><span class="jauge" th:style="|--part:${stage.pourcentage}%|"></span></dd></div>
             <div><dt>Statut</dt><dd><span th:class="|statut ${stage.statut}|" th:text="${stage.libelleStatut}">Statut</span></dd></div>
         </dl>
     </section>
     <div class="colonnes">
         <section class="panneau">
-            <h2>Avancement déclaré</h2>
+            <h2><svg th:replace="~{fragments/elements :: icone('tendance')}"></svg>Avancement déclaré</h2>
             <p class="vide" th:if="${stage.avancements.empty}">Rien de déclaré.</p>
             <ul class="journal">
                 <li th:each="avancement : ${stage.avancements}">
@@ -34,7 +35,7 @@
             </ul>
         </section>
         <section class="panneau">
-            <h2>Livrables</h2>
+            <h2><svg th:replace="~{fragments/elements :: icone('document')}"></svg>Livrables</h2>
             <p class="vide" th:if="${stage.livrables.empty}">Aucun livrable déposé.</p>
             <ul class="journal">
                 <li th:each="livrable : ${stage.livrables}">
@@ -46,7 +47,7 @@
             </ul>
         </section>
         <section class="panneau">
-            <h2>Observations de l'encadrant</h2>
+            <h2><svg th:replace="~{fragments/elements :: icone('message')}"></svg>Observations de l'encadrant</h2>
             <p class="vide" th:if="${stage.observations.empty}">Aucune observation.</p>
             <ul class="journal">
                 <li th:each="observation : ${stage.observations}">
@@ -57,7 +58,7 @@
             </ul>
         </section>
         <section class="panneau">
-            <h2>Réunions de suivi</h2>
+            <h2><svg th:replace="~{fragments/elements :: icone('calendrier')}"></svg>Réunions de suivi</h2>
             <p class="vide" th:if="${stage.reunions.empty}">Aucune réunion planifiée.</p>
             <ul class="journal">
                 <li th:each="reunion : ${stage.reunions}">

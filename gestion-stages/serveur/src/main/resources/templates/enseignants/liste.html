@@ -3,20 +3,22 @@
       th:replace="~{fragments/gabarit :: page('Enseignants', 'enseignants', ~{::main/content()})}">
 <body>
 <main>
-    <div class="titre"><h1>Enseignants</h1><a class="bouton" th:href="@{/admin/enseignants/nouveau}">Ajouter un enseignant</a></div>
+    <div class="titre">
+        <h1>Enseignants <span class="compte" th:text="${enseignants.size()}">0</span></h1>
+        <a class="bouton" th:href="@{/admin/enseignants/nouveau}"><svg th:replace="~{fragments/elements :: icone('plus')}"></svg>Ajouter un enseignant</a>
+    </div>
     <p class="vide" th:if="${enseignants.empty}">Aucun enseignant pour le moment.</p>
     <div class="defilement" th:unless="${enseignants.empty}">
         <table>
-            <thead><tr><th>Nom</th><th>Spécialité</th><th>E-mail</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Enseignant</th><th>Spécialité</th><th>Actions</th></tr></thead>
             <tbody>
             <tr th:each="enseignant : ${enseignants}">
-                <td><strong th:text="${enseignant.nomComplet}">Nom</strong></td>
-                <td th:text="${enseignant.specialite}">Spécialité</td>
-                <td th:text="${enseignant.email}">E-mail</td>
-                <td class="actions">
-                    <a th:href="@{/admin/enseignants/{id}(id=${enseignant.id})}" th:attr="aria-label=|Modifier ${enseignant.nomComplet}|">Modifier</a>
+                <td><div class="personne"><span th:replace="~{fragments/elements :: avatar(${enseignant.id}, ${#strings.substring(enseignant.prenom, 0, 1) + #strings.substring(enseignant.nom, 0, 1)})}"></span><div><strong th:text="${enseignant.nomComplet}">Nom</strong><small th:text="${enseignant.email}">Détail</small></div></div></td>
+                <td data-titre="Spécialité" th:text="${enseignant.specialite}">Spécialité</td>
+                <td><div class="actions">
+                    <a class="lien" th:href="@{/admin/enseignants/{id}(id=${enseignant.id})}" th:attr="aria-label=|Modifier ${enseignant.nomComplet}|"><svg th:replace="~{fragments/elements :: icone('crayon')}"></svg>Modifier</a>
                     <form th:replace="~{fragments/elements :: suppression(@{/admin/enseignants/{id}/suppression(id=${enseignant.id})}, ${enseignant.nomComplet})}"></form>
-                </td>
+                </div></td>
             </tr>
             </tbody>
         </table>

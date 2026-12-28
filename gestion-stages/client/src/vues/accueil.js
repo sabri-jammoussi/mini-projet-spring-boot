@@ -1,29 +1,46 @@
 import { api } from '../api.js';
+import { icone } from '../composants.js';
 import { html } from '../html.js';
+import { naviguerAuClavier, recherche } from '../recherche.js';
 
-const quai = (titre, invite, route, personnes) => html`
+const quai = (symbole, titre, champ) => html`
   <section class="panneau">
-    <h2>${titre}</h2>
-    <label class="champ"><span>${invite}</span>
-      <select data-route="${route}">
-        <option value="">Choisir dans la liste</option>
-        ${personnes.map((personne) => html`<option value="${personne.id}">${personne.nomComplet}</option>`)}
-      </select>
-    </label>
+    <h2>${icone(symbole)}${titre}</h2>
+    ${champ.rendu()}
   </section>`;
 
-export async function accueil() {
-  const [enseignants, etudiants] = await Promise.all([api.enseignants(), api.etudiants()]);
+export function accueil() {
+  const champs = {
+    encadrant: recherche({
+      route: 'encadrant',
+      libelle: 'Qui êtes-vous ?',
+      exemple: 'Tapez votre nom',
+      chercher: api.chercherEnseignants,
+      detail: ({ specialite }) => specialite,
+    }),
+    etudiant: recherche({
+      route: 'etudiant',
+      libelle: 'Qui êtes-vous ?',
+      exemple: 'Tapez votre nom ou votre matricule',
+      chercher: api.chercherEtudiants,
+      detail: ({ matricule, filiere }) => `${matricule} · ${filiere}`,
+    }),
+  };
   return {
     titre: 'Choisir son espace',
     rendu: () => html`
-      <h1>Où allez-vous ?</h1>
-      <div class="colonnes">
-        ${quai('Enseignant encadrant', 'Qui êtes-vous ?', 'encadrant', enseignants)}
-        ${quai('Étudiant stagiaire', 'Qui êtes-vous ?', 'etudiant', etudiants)}
+      <div class="afficheur accueil">
+        <h1>Où allez-vous ?</h1>
+        <p class="chapo">Cherchez votre nom pour ouvrir votre espace.</p>
+        <div class="colonnes">
+          ${quai('enseignant', 'Enseignant encadrant', champs.encadrant)}
+          ${quai('etudiant', 'Étudiant stagiaire', champs.etudiant)}
+        </div>
       </div>`,
-    surChangement: ({ dataset, value }) => {
-      if (dataset.route && value) location.hash = `#/${dataset.route}/${value}`;
+    surSaisie: (element) => {
+      const bloc = element.closest('.recherche');
+      champs[bloc.dataset.route].surSaisie(element, bloc.querySelector('.resultats'));
     },
+    surTouche: naviguerAuClavier,
   };
 }

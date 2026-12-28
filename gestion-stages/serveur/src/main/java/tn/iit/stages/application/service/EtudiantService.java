@@ -40,6 +40,13 @@ public class EtudiantService {
                 .toList();
     }
 
+    public List<EtudiantVue> rechercher(String recherche) {
+        return etudiants.findAllByOrderByNomAscPrenomAsc().stream()
+                .filter(etudiant -> etudiant.correspondA(recherche))
+                .map(EtudiantVue::de)
+                .toList();
+    }
+
     public EtudiantVue consulter(Long id) {
         return EtudiantVue.de(trouver(id));
     }

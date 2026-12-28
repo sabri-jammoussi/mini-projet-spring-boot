@@ -3,7 +3,8 @@
       th:replace="~{fragments/gabarit :: page(${id} ? 'Modifier un stage' : 'Enregistrer un stage', 'stages', ~{::main/content()})}">
 <body>
 <main>
-    <h1 th:text="${id} ? 'Modifier un stage' : 'Enregistrer un stage'">Enregistrer un stage</h1>
+    <a class="retour" th:href="@{/admin/stages}"><svg th:replace="~{fragments/elements :: icone('gauche')}"></svg>Stages</a>
+    <div class="titre"><h1 th:text="${id} ? 'Modifier un stage' : 'Enregistrer un stage'">Enregistrer un stage</h1></div>
     <p class="avis echec" th:if="${id == null and etudiants.empty}">Tous les étudiants ont déjà un stage.</p>
     <form class="panneau formulaire" method="post" th:object="${saisie}"
           th:action="${id} ? @{/admin/stages/{id}(id=${id})} : @{/admin/stages}">
@@ -34,7 +35,7 @@
         <div th:replace="~{fragments/elements :: champ('Date de fin', 'dateFin', 'date')}"></div>
         <div class="commandes">
             <button class="bouton" type="submit">Enregistrer</button>
-            <a th:href="@{/admin/stages}">Annuler</a>
+            <a class="bouton discret" th:href="@{/admin/stages}">Annuler</a>
         </div>
     </form>
 </main>

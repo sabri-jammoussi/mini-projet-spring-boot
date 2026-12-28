@@ -86,6 +86,7 @@ conteneur.addEventListener('click', ({ target }) => {
   if (bouton) executer(bouton);
 });
 
-conteneur.addEventListener('change', ({ target }) => vue?.surChangement?.(target));
+conteneur.addEventListener('input', ({ target }) => vue?.surSaisie?.(target));
+conteneur.addEventListener('keydown', (evenement) => vue?.surTouche?.(evenement));
 addEventListener('hashchange', naviguer);
 naviguer();

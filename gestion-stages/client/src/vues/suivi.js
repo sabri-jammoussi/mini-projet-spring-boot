@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { avancements, champ, entete, heure, journal, livrables, observations, prochaineEtape } from '../composants.js';
+import { avancements, champ, entete, heure, icone, journal, livrables, observations, prochaineEtape } from '../composants.js';
 import { html } from '../html.js';
 
 const formulaireReunion = (reunion) => html`
@@ -11,7 +11,7 @@ const formulaireReunion = (reunion) => html`
     ${champ('Compte rendu (facultatif)', 'compteRendu', html`<textarea name="compteRendu" maxlength="1000">${reunion?.compteRendu}</textarea>`)}
     <div class="commandes">
       <button class="bouton">${reunion ? 'Enregistrer' : 'Planifier'}</button>
-      ${reunion && html`<button type="button" class="lien" data-action="fermerReunion">Annuler</button>`}
+      ${reunion && html`<button type="button" class="bouton discret" data-action="fermerReunion">Annuler</button>`}
     </div>
   </form>`;
 
@@ -20,8 +20,8 @@ const carteReunion = (reunion) => html`
   <p>${reunion.lieu}</p>
   ${reunion.compteRendu && html`<p>${reunion.compteRendu}</p>`}
   <div class="actions">
-    <button class="lien" data-action="ouvrirReunion" data-numero="${reunion.id}">Modifier</button>
-    <button class="lien danger" data-action="annulerReunion" data-numero="${reunion.id}">Supprimer</button>
+    <button class="lien" data-action="ouvrirReunion" data-numero="${reunion.id}">${icone('crayon')}Modifier</button>
+    <button class="lien danger" data-action="annulerReunion" data-numero="${reunion.id}">${icone('corbeille')}Supprimer</button>
   </div>`;
 
 export async function suivi(id, stageId) {
@@ -41,15 +41,15 @@ export async function suivi(id, stageId) {
     rendu: () => {
       const prochaine = prochaineEtape(stage.etapes);
       return html`
-        <p><a href="#/encadrant/${id}">Tous mes étudiants</a></p>
+        <a class="retour" href="#/encadrant/${id}">${icone('gauche')}Tous mes étudiants</a>
         <div class="titre">
           <h1>${stage.sujet}</h1>
-          ${prochaine && html`<button class="bouton" data-action="validerEtape" data-etape="${prochaine.type}">Valider « ${prochaine.libelle} »</button>`}
+          ${prochaine && html`<button class="bouton signal" data-action="validerEtape" data-etape="${prochaine.type}">${icone('valide')}Valider « ${prochaine.libelle} »</button>`}
         </div>
         ${entete(stage)}
         <div class="colonnes">
           <section class="panneau">
-            <h2>Observations et recommandations</h2>
+            <h2>${icone('message')}Observations et recommandations</h2>
             <form data-action="ajouterObservation">
               ${champ('Type', 'type', html`
                 <select name="type"><option value="OBSERVATION">Observation</option><option value="RECOMMANDATION">Recommandation</option></select>`)}
@@ -59,12 +59,12 @@ export async function suivi(id, stageId) {
             ${observations(stage)}
           </section>
           <section class="panneau">
-            <h2>Réunions de suivi</h2>
+            <h2>${icone('calendrier')}Réunions de suivi</h2>
             ${formulaireReunion(reunionOuverte)}
             ${journal(stage.reunions, 'Aucune réunion planifiée.', carteReunion)}
           </section>
-          <section class="panneau"><h2>Avancement déclaré</h2>${avancements(stage)}</section>
-          <section class="panneau"><h2>Livrables</h2>${livrables(stage)}</section>
+          <section class="panneau"><h2>${icone('tendance')}Avancement déclaré</h2>${avancements(stage)}</section>
+          <section class="panneau"><h2>${icone('document')}Livrables</h2>${livrables(stage)}</section>
         </div>`;
     },
     actions: {

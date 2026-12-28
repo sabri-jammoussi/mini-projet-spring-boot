@@ -56,6 +56,22 @@ class SuiviApiTest {
     }
 
     @Test
+    void laRechercheFiltreLesEtudiantsEtLesEnseignants() throws Exception {
+        base.persist(new Etudiant("B-2", "Autre", "Personne", "b2@iit.example", "GI"));
+        base.flush();
+
+        client.perform(get("/api/etudiants").param("recherche", "prenom"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nomComplet").value("Prénom Nom"));
+        client.perform(get("/api/etudiants")).andExpect(jsonPath("$.length()").value(2));
+        client.perform(get("/api/enseignants").param("recherche", "prof"))
+                .andExpect(jsonPath("$.length()").value(1));
+        client.perform(get("/api/enseignants").param("recherche", "inconnu"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
     void lEtudiantDeclareSonAvancement() throws Exception {
         client.perform(post(cheminEtudiant + "/avancements").contentType(APPLICATION_JSON)
                         .content("{\"pourcentage\": 40, \"travaux\": \"API terminée\"}"))

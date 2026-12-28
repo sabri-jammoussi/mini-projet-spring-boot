@@ -2,6 +2,10 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <body>
 
+<svg th:fragment="icone(nom)" class="icone" aria-hidden="true"><use th:href="@{/icones.svg} + '#' + ${nom}"/></svg>
+
+<span th:fragment="avatar(id, initiales)" class="avatar" th:classappend="|teinte-${id % 6}|" aria-hidden="true" th:text="${initiales}">AB</span>
+
 <ol th:fragment="ligne(etapes, compacte)" class="ligne" th:classappend="${compacte} ? 'compacte'">
     <li th:each="etape, position : ${etapes}"
         th:with="prochaine=${!etape.validee and (position.first or etapes[position.index - 1].validee)}"
@@ -24,14 +28,14 @@
 
 <form th:fragment="suppression(action, nom)" class="en-ligne" method="post" th:action="${action}"
       th:data-nom="${nom}" onsubmit="return confirm('Supprimer « ' + this.dataset.nom + ' » ?')">
-    <button class="lien danger" type="submit" th:attr="aria-label=|Supprimer ${nom}|">Supprimer</button>
+    <button class="lien danger" type="submit" th:attr="aria-label=|Supprimer ${nom}|"><svg th:replace="~{:: icone('corbeille')}"></svg>Supprimer</button>
 </form>
 
 <section th:fragment="barres(titre, repartitions, total)" class="panneau">
     <h2 th:text="${titre}">Titre</h2>
     <p class="vide" th:if="${#lists.isEmpty(repartitions)}">Aucun stage enregistré.</p>
     <dl class="barres">
-        <div th:each="ligne : ${repartitions}">
+        <div th:each="ligne : ${repartitions}" th:title="|${ligne.libelle} : ${ligne.nombre} sur ${total}|">
             <dt th:text="${ligne.libelle}">Libellé</dt>
             <dd><span class="barre" th:style="|--part:${total == 0 ? 0 : ligne.nombre * 100 / total}%|"></span><b th:text="${ligne.nombre}">0</b></dd>
         </div>

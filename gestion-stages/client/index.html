@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ligne de stage</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/src/systeme.css">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <header class="bandeau">
-    <a class="enseigne" href="#/">Ligne de stage</a>
-    <a href="http://localhost:8080/admin">Administration</a>
+    <a class="enseigne" href="#/"><img src="/logo.svg" width="34" height="34" alt="">Ligne de stage</a>
+    <a class="lien" href="/admin">Administration<svg class="icone" aria-hidden="true"><use href="/icones.svg#externe"></use></svg></a>
   </header>
   <main id="vue" tabindex="-1"></main>
   <p id="annonce" class="annonce" role="status"></p>
