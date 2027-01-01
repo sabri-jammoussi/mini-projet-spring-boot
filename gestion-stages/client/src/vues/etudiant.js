@@ -2,8 +2,20 @@ import { api } from '../api.js';
 import { avancements, champ, entete, heure, icone, journal, livrables, observations } from '../composants.js';
 import { html } from '../html.js';
 
+const sansStage = {
+  titre: 'Mon stage',
+  rendu: () => html`
+    <div class="afficheur attente">
+      <h1>Votre stage n'est pas encore enregistré</h1>
+      <p class="chapo">Quand l'administration l'aura ajouté, vous suivrez ici vos étapes, vos réunions et les observations de votre encadrant.</p>
+    </div>`,
+};
+
 export async function etudiant(id) {
-  let stage = await api.monStage(id);
+  let stage = await api.monStage(id).catch((erreur) => {
+    if (erreur.statut !== 404) throw erreur;
+  });
+  if (!stage) return sansStage;
 
   const appliquer = (message, commande) => async (donnees) => {
     stage = await commande(id, donnees);

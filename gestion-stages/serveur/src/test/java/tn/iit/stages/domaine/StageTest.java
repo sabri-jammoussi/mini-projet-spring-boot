@@ -55,6 +55,19 @@ class StageTest {
     }
 
     @Test
+    void unStageTermineNAccepteAucuneNouvelleReunion() {
+        stage.planifierReunion(FIN.atTime(10, 0), "Point", "Bureau", null);
+        for (TypeEtape type : TypeEtape.values()) {
+            stage.validerEtape(type, FIN);
+        }
+
+        assertThatThrownBy(() -> stage.planifierReunion(FIN.plusDays(1).atTime(10, 0), "Bilan", "Bureau", null))
+                .isInstanceOf(RegleMetierException.class)
+                .hasMessageContaining("terminé");
+        assertThat(stage.getReunions()).hasSize(1);
+    }
+
+    @Test
     void laFinDoitSuivreLeDebut() {
         assertThatThrownBy(() -> stage.modifier(entreprise, "Sujet", FIN, DEBUT))
                 .isInstanceOf(RegleMetierException.class);

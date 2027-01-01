@@ -22,6 +22,13 @@
     <p class="erreur" th:each="message : ${#fields.errors(nom)}" th:text="${message}"></p>
 </div>
 
+<div th:fragment="motDePasse(existant)" class="champ">
+    <label for="motDePasse">Mot de passe</label>
+    <input type="password" th:field="*{motDePasse}" th:errorclass="invalide" minlength="8" autocomplete="new-password" aria-describedby="aideMotDePasse">
+    <p class="aide" id="aideMotDePasse" th:text="${existant} ? 'Laissez vide pour garder le mot de passe actuel.' : 'Au moins 8 caractères. Sans mot de passe, la connexion reste impossible.'">Aide</p>
+    <p class="erreur" th:each="message : ${#fields.errors('motDePasse')}" th:text="${message}"></p>
+</div>
+
 <th:block th:fragment="erreursGlobales">
     <p class="avis echec" role="alert" th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
 </th:block>

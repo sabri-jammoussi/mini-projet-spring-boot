@@ -19,21 +19,17 @@ public class EnseignantService {
 
     private final EnseignantRepository enseignants;
     private final EtudiantRepository etudiants;
+    private final MotsDePasse motsDePasse;
 
-    public EnseignantService(EnseignantRepository enseignants, EtudiantRepository etudiants) {
+    public EnseignantService(EnseignantRepository enseignants, EtudiantRepository etudiants,
+                             MotsDePasse motsDePasse) {
         this.enseignants = enseignants;
         this.etudiants = etudiants;
+        this.motsDePasse = motsDePasse;
     }
 
     public List<EnseignantVue> lister() {
         return enseignants.findAllByOrderByNomAscPrenomAsc().stream().map(EnseignantVue::de).toList();
-    }
-
-    public List<EnseignantVue> rechercher(String recherche) {
-        return enseignants.findAllByOrderByNomAscPrenomAsc().stream()
-                .filter(enseignant -> enseignant.correspondA(recherche))
-                .map(EnseignantVue::de)
-                .toList();
     }
 
     public EnseignantVue consulter(Long id) {
@@ -43,13 +39,17 @@ public class EnseignantService {
     @Transactional
     public void creer(EnseignantSaisie saisie) {
         verifierUnicite(saisie, null);
-        enseignants.save(new Enseignant(saisie.nom(), saisie.prenom(), saisie.email(), saisie.specialite()));
+        Enseignant enseignant = new Enseignant(saisie.nom(), saisie.prenom(), saisie.email(), saisie.specialite());
+        motsDePasse.attribuer(enseignant, saisie.motDePasse());
+        enseignants.save(enseignant);
     }
 
     @Transactional
     public void modifier(Long id, EnseignantSaisie saisie) {
         verifierUnicite(saisie, id);
-        trouver(id).modifier(saisie.nom(), saisie.prenom(), saisie.email(), saisie.specialite());
+        Enseignant enseignant = trouver(id);
+        enseignant.modifier(saisie.nom(), saisie.prenom(), saisie.email(), saisie.specialite());
+        motsDePasse.attribuer(enseignant, saisie.motDePasse());
     }
 
     @Transactional
@@ -68,10 +68,14 @@ public class EnseignantService {
     }
 
     private void verifierUnicite(EnseignantSaisie saisie, Long id) {
-        enseignants.findByEmail(saisie.email())
+        enseignants.findByEmailIgnoreCase(saisie.email())
                 .filter(existant -> !existant.getId().equals(id))
                 .ifPresent(existant -> {
                     throw new RegleMetierException("Cet e-mail est déjà utilisé par un enseignant.");
                 });
+        // L'e-mail sert d'identifiant de connexion : il désigne une seule personne.
+        if (etudiants.findByEmailIgnoreCase(saisie.email()).isPresent()) {
+            throw new RegleMetierException("Cet e-mail est déjà utilisé par un étudiant.");
+        }
     }
 }

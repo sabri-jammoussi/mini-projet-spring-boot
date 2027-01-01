@@ -2,6 +2,7 @@ package tn.iit.stages.application.dto.saisie;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import tn.iit.stages.application.dto.vue.EnseignantVue;
@@ -10,13 +11,14 @@ public record EnseignantSaisie(
         @NotBlank @Size(max = 100) String nom,
         @NotBlank @Size(max = 100) String prenom,
         @NotBlank @Email @Size(max = 150) String email,
-        @NotBlank @Size(max = 100) String specialite) {
+        @NotBlank @Size(max = 100) String specialite,
+        @Pattern(regexp = "|.{8,}", message = "Choisissez au moins 8 caractères.") String motDePasse) {
 
     public static EnseignantSaisie vide() {
-        return new EnseignantSaisie(null, null, null, null);
+        return new EnseignantSaisie(null, null, null, null, null);
     }
 
     public static EnseignantSaisie depuis(EnseignantVue vue) {
-        return new EnseignantSaisie(vue.nom(), vue.prenom(), vue.email(), vue.specialite());
+        return new EnseignantSaisie(vue.nom(), vue.prenom(), vue.email(), vue.specialite(), null);
     }
 }

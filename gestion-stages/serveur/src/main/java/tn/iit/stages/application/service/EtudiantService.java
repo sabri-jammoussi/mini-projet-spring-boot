@@ -22,11 +22,14 @@ public class EtudiantService {
     private final EtudiantRepository etudiants;
     private final EnseignantRepository enseignants;
     private final StageRepository stages;
+    private final MotsDePasse motsDePasse;
 
-    public EtudiantService(EtudiantRepository etudiants, EnseignantRepository enseignants, StageRepository stages) {
+    public EtudiantService(EtudiantRepository etudiants, EnseignantRepository enseignants, StageRepository stages,
+                           MotsDePasse motsDePasse) {
         this.etudiants = etudiants;
         this.enseignants = enseignants;
         this.stages = stages;
+        this.motsDePasse = motsDePasse;
     }
 
     public List<EtudiantVue> lister() {
@@ -40,13 +43,6 @@ public class EtudiantService {
                 .toList();
     }
 
-    public List<EtudiantVue> rechercher(String recherche) {
-        return etudiants.findAllByOrderByNomAscPrenomAsc().stream()
-                .filter(etudiant -> etudiant.correspondA(recherche))
-                .map(EtudiantVue::de)
-                .toList();
-    }
-
     public EtudiantVue consulter(Long id) {
         return EtudiantVue.de(trouver(id));
     }
@@ -54,14 +50,17 @@ public class EtudiantService {
     @Transactional
     public void creer(EtudiantSaisie saisie) {
         verifierUnicite(saisie, null);
-        etudiants.save(new Etudiant(saisie.matricule(), saisie.nom(), saisie.prenom(), saisie.email(),
-                saisie.filiere()));
+        Etudiant etudiant = new Etudiant(saisie.matricule(), saisie.nom(), saisie.prenom(), saisie.email(), saisie.filiere());
+        motsDePasse.attribuer(etudiant, saisie.motDePasse());
+        etudiants.save(etudiant);
     }
 
     @Transactional
     public void modifier(Long id, EtudiantSaisie saisie) {
         verifierUnicite(saisie, id);
-        trouver(id).modifier(saisie.matricule(), saisie.nom(), saisie.prenom(), saisie.email(), saisie.filiere());
+        Etudiant etudiant = trouver(id);
+        etudiant.modifier(saisie.matricule(), saisie.nom(), saisie.prenom(), saisie.email(), saisie.filiere());
+        motsDePasse.attribuer(etudiant, saisie.motDePasse());
     }
 
     @Transactional
@@ -91,10 +90,14 @@ public class EtudiantService {
                 .ifPresent(existant -> {
                     throw new RegleMetierException("Ce matricule est déjà attribué.");
                 });
-        etudiants.findByEmail(saisie.email())
+        etudiants.findByEmailIgnoreCase(saisie.email())
                 .filter(existant -> !existant.getId().equals(id))
                 .ifPresent(existant -> {
                     throw new RegleMetierException("Cet e-mail est déjà utilisé par un étudiant.");
                 });
+        // L'e-mail sert d'identifiant de connexion : il désigne une seule personne.
+        if (enseignants.findByEmailIgnoreCase(saisie.email()).isPresent()) {
+            throw new RegleMetierException("Cet e-mail est déjà utilisé par un enseignant.");
+        }
     }
 }

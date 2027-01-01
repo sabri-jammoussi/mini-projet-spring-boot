@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,11 +35,6 @@ class EnseignantRestController {
     EnseignantRestController(EnseignantService enseignants, EncadrementService encadrement) {
         this.enseignants = enseignants;
         this.encadrement = encadrement;
-    }
-
-    @GetMapping
-    List<EnseignantVue> rechercher(@RequestParam(defaultValue = "") String recherche) {
-        return enseignants.rechercher(recherche);
     }
 
     @GetMapping("/{id}")

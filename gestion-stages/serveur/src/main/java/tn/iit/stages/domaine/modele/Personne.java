@@ -1,9 +1,5 @@
 package tn.iit.stages.domaine.modele;
 
-import java.text.Normalizer;
-import java.util.Locale;
-import java.util.stream.Stream;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -26,6 +22,9 @@ public abstract class Personne {
     @Column(nullable = false, unique = true)
     private String email;
 
+    // Empreinte du mot de passe. Sans elle, la personne ne peut pas se connecter.
+    private String motDePasse;
+
     protected Personne() {
     }
 
@@ -37,6 +36,10 @@ public abstract class Personne {
         this.nom = nom;
         this.prenom = prenom;
         this.email = email;
+    }
+
+    public void definirMotDePasse(String empreinte) {
+        this.motDePasse = empreinte;
     }
 
     public Long getId() {
@@ -55,21 +58,11 @@ public abstract class Personne {
         return email;
     }
 
+    public String getMotDePasse() {
+        return motDePasse;
+    }
+
     public String getNomComplet() {
         return prenom + " " + nom;
-    }
-
-    // Chaque mot cherché doit apparaître, sans tenir compte de l'ordre, des accents ni des majuscules.
-    public boolean correspondA(String recherche) {
-        String texte = simplifier(texteRecherche());
-        return Stream.of(simplifier(recherche).strip().split("\\s+")).allMatch(texte::contains);
-    }
-
-    protected String texteRecherche() {
-        return getNomComplet();
-    }
-
-    private static String simplifier(String texte) {
-        return Normalizer.normalize(texte, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 }

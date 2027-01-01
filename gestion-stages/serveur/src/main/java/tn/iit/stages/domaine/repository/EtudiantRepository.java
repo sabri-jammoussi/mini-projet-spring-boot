@@ -13,7 +13,7 @@ public interface EtudiantRepository {
 
     Optional<Etudiant> findById(Long id);
 
-    Optional<Etudiant> findByEmail(String email);
+    Optional<Etudiant> findByEmailIgnoreCase(String email);
 
     Optional<Etudiant> findByMatricule(String matricule);
 

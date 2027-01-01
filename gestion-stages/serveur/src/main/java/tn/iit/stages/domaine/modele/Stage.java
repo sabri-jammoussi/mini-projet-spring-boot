@@ -101,6 +101,9 @@ public class Stage {
     }
 
     public void planifierReunion(LocalDateTime dateHeure, String objet, String lieu, String compteRendu) {
+        if (estTermine()) {
+            throw new RegleMetierException("Ce stage est terminé, aucune nouvelle réunion ne peut être planifiée.");
+        }
         reunions.add(new Reunion(this, dateHeure, objet, lieu, compteRendu));
     }
 
@@ -126,7 +129,7 @@ public class Stage {
     }
 
     public StatutStage statutAu(LocalDate jour) {
-        if (etapes.stream().allMatch(Etape::estValidee)) {
+        if (estTermine()) {
             return StatutStage.TERMINE;
         }
         return jour.isBefore(dateDebut) ? StatutStage.A_VENIR : StatutStage.EN_COURS;
@@ -134,6 +137,10 @@ public class Stage {
 
     public int getPourcentage() {
         return avancements.isEmpty() ? 0 : avancements.get(avancements.size() - 1).getPourcentage();
+    }
+
+    private boolean estTermine() {
+        return etapes.stream().allMatch(Etape::estValidee);
     }
 
     private Reunion trouverReunion(Long reunionId) {

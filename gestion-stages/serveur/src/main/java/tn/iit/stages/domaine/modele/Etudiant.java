@@ -36,11 +36,6 @@ public class Etudiant extends Personne {
         this.encadrant = enseignant;
     }
 
-    @Override
-    protected String texteRecherche() {
-        return getNomComplet() + " " + matricule;
-    }
-
     public String getMatricule() {
         return matricule;
     }

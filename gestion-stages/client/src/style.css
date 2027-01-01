@@ -6,36 +6,24 @@
 .enseigne { display: flex; align-items: center; gap: 11px; color: var(--encre); font: 650 1.0625rem/1.2 var(--titre); letter-spacing: -.01em; white-space: nowrap; }
 .enseigne:hover { text-decoration: none; }
 
-/* Accueil */
-.accueil { padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 64px); }
-.accueil h1 { font-size: clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem); letter-spacing: -.04em; }
-.accueil .chapo { color: #bcc5d9; font-size: 1.0625rem; }
-.accueil .colonnes { margin-top: clamp(28px, 4vw, 48px); }
-.accueil .panneau { border: 0; color: var(--encre); }
-.accueil .panneau h2 { margin-bottom: 18px; color: var(--encre); font-size: 1.1875rem; }
-.accueil .panneau h2 > .icone { width: 22px; height: 22px; padding: 10px; border-radius: 12px; background: var(--accent-doux); color: var(--accent); }
-.accueil .panneau + .panneau h2 > .icone { background: var(--attention-doux); color: var(--attention); }
-.accueil .champ { margin: 0; }
-.accueil .colonnes { align-items: start; }
+.session { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.session .personne { gap: 10px; font-size: .9375rem; }
+.session .avatar { width: 34px; height: 34px; font-size: .75rem; }
 
-/* Recherche d'une personne */
-.recherche .champ { position: relative; }
-.recherche input { padding-left: 44px; }
-.recherche .champ > .icone { position: absolute; bottom: 13px; left: 15px; color: var(--sourdine); pointer-events: none; }
-.recherche .champ:focus-within > .icone { color: var(--accent); }
-.resultats { transition: opacity .15s .15s; }
-.resultats[aria-busy="true"] { opacity: .5; }
-.resultats:empty { display: none; }
-.resultats > * { margin: 12px 0 0; animation: resultats .22s var(--souple); }
-.resultats ul { display: grid; gap: 2px; padding: 0; list-style: none; }
-.resultats .personne { margin: 0 -10px; padding: 9px 10px; border-radius: 12px; color: var(--encre); }
-.resultats .personne:hover, .resultats .personne:focus-visible { background: var(--accent-doux); text-decoration: none; }
-.resultats .suite { color: var(--sourdine); font-size: .8125rem; }
-@keyframes resultats { from { opacity: 0; translate: 0 -4px; } }
+/* Connexion : toute la page, sans bandeau */
+#vue:has(.connexion) { max-width: none; padding: 0; }
+body:has(.connexion, #vue:empty) .bandeau { display: none; }
+.acces .champ { margin: 0; }
+
+/* Étudiant sans stage */
+.attente { padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 64px); }
+.attente h1 { max-width: 18ch; font-size: clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem); letter-spacing: -.04em; }
+.attente .chapo { max-width: 56ch; margin-top: 16px; color: #bcc5d9; }
 
 /* Saisies au-dessus d'un journal */
 .panneau > form { margin-bottom: 24px; padding: 20px; border-radius: 12px; background: var(--creux); }
 .panneau > form:last-child { margin-bottom: 0; }
+.panneau > .vide + .journal { margin-top: 24px; }
 .champ { display: block; margin-bottom: 16px; font-size: .875rem; font-weight: 600; }
 .champ > span:first-child { display: block; margin-bottom: 6px; }
 .champ .erreur { display: block; margin: 0; }
@@ -49,6 +37,7 @@
 @keyframes arrivee { from { opacity: 0; translate: -50% 16px; } }
 
 @media (max-width: 560px) {
+  .session .personne { display: none; }
   #vue { padding: 24px 16px 110px; }
   .bandeau { gap: 8px; padding: 10px 16px; }
   .bandeau .lien { padding-inline: 4px; }

@@ -40,6 +40,7 @@ export async function suivi(id, stageId) {
     titre: stage.sujet,
     rendu: () => {
       const prochaine = prochaineEtape(stage.etapes);
+      const termine = stage.statut === 'TERMINE';
       return html`
         <a class="retour" href="#/encadrant/${id}">${icone('gauche')}Tous mes étudiants</a>
         <div class="titre">
@@ -60,8 +61,10 @@ export async function suivi(id, stageId) {
           </section>
           <section class="panneau">
             <h2>${icone('calendrier')}Réunions de suivi</h2>
-            ${formulaireReunion(reunionOuverte)}
-            ${journal(stage.reunions, 'Aucune réunion planifiée.', carteReunion)}
+            ${termine && !reunionOuverte
+              ? html`<p class="vide">Ce stage est terminé, aucune nouvelle réunion ne peut être planifiée.</p>`
+              : formulaireReunion(reunionOuverte)}
+            ${(!termine || stage.reunions.length > 0) && journal(stage.reunions, 'Aucune réunion planifiée.', carteReunion)}
           </section>
           <section class="panneau"><h2>${icone('tendance')}Avancement déclaré</h2>${avancements(stage)}</section>
           <section class="panneau"><h2>${icone('document')}Livrables</h2>${livrables(stage)}</section>

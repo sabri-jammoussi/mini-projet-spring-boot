@@ -13,7 +13,7 @@ public interface EnseignantRepository {
 
     Optional<Enseignant> findById(Long id);
 
-    Optional<Enseignant> findByEmail(String email);
+    Optional<Enseignant> findByEmailIgnoreCase(String email);
 
     List<Enseignant> findAllByOrderByNomAscPrenomAsc();
 }

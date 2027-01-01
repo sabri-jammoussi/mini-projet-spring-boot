@@ -4,9 +4,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.stream.Stream;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,13 +32,16 @@ class DonneesDemo implements ApplicationRunner {
     private final EnseignantRepository enseignants;
     private final EntrepriseRepository entreprises;
     private final StageRepository stages;
+    // Le même pour tous : ces comptes ne servent qu'à la démonstration.
+    private final String motDePasse;
 
     DonneesDemo(EtudiantRepository etudiants, EnseignantRepository enseignants, EntrepriseRepository entreprises,
-                StageRepository stages) {
+                StageRepository stages, PasswordEncoder encodeur, @Value("${app.demo-password}") String motDePasse) {
         this.etudiants = etudiants;
         this.enseignants = enseignants;
         this.entreprises = entreprises;
         this.stages = stages;
+        this.motDePasse = encodeur.encode(motDePasse);
     }
 
     @Override
@@ -48,14 +53,10 @@ class DonneesDemo implements ApplicationRunner {
         LocalDate jour = LocalDate.now();
         LocalDateTime maintenant = LocalDateTime.now();
 
-        Enseignant zayeni = enseignants.save(
-                new Enseignant("Zayeni", "Mohamed", "mohamed.zayeni@iit.example", "Génie logiciel"));
-        Enseignant manaa = enseignants.save(
-                new Enseignant("Manaa", "Mohamed", "mohamed.manaa@iit.example", "Réseaux et systèmes"));
-        Enseignant abelmoula = enseignants.save(
-                new Enseignant("Abelmoula", "Karim", "karim.abelmoula@iit.example", "Data science"));
-        Enseignant taktak = enseignants.save(
-                new Enseignant("Taktak", "Said", "said.taktak@iit.example", "Bases de données"));
+        Enseignant zayeni = enseignant("Zayeni", "Mohamed", "mohamed.zayeni@iit.example", "Génie logiciel");
+        Enseignant manaa = enseignant("Manaa", "Mohamed", "mohamed.manaa@iit.example", "Réseaux et systèmes");
+        Enseignant abelmoula = enseignant("Abelmoula", "Karim", "karim.abelmoula@iit.example", "Data science");
+        Enseignant taktak = enseignant("Taktak", "Said", "said.taktak@iit.example", "Bases de données");
 
         Entreprise atlas = entreprises.save(
                 new Entreprise("Atlas Logiciels", "Édition logicielle", "Sfax", "rh@atlas.example"));
@@ -103,9 +104,16 @@ class DonneesDemo implements ApplicationRunner {
         stages.save(recommandation);
     }
 
+    private Enseignant enseignant(String nom, String prenom, String email, String specialite) {
+        Enseignant enseignant = new Enseignant(nom, prenom, email, specialite);
+        enseignant.definirMotDePasse(motDePasse);
+        return enseignants.save(enseignant);
+    }
+
     private Etudiant etudiant(String matricule, String nom, String prenom, String email, String filiere, Enseignant encadrant) {
         Etudiant etudiant = new Etudiant(matricule, nom, prenom, email, filiere);
         etudiant.affecterA(encadrant);
+        etudiant.definirMotDePasse(motDePasse);
         return etudiants.save(etudiant);
     }
 

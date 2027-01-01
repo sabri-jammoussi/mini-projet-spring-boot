@@ -13,6 +13,7 @@
         <div th:replace="~{fragments/elements :: champ('Prénom', 'prenom', 'text')}"></div>
         <div th:replace="~{fragments/elements :: champ('E-mail', 'email', 'email')}"></div>
         <div th:replace="~{fragments/elements :: champ('Filière', 'filiere', 'text')}"></div>
+        <div th:replace="~{fragments/elements :: motDePasse(${id != null})}"></div>
         <div class="commandes">
             <button class="bouton" type="submit">Enregistrer</button>
             <a class="bouton discret" th:href="@{/admin/etudiants}">Annuler</a>

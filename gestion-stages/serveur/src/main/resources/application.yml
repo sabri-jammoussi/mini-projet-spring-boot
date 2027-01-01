@@ -23,6 +23,8 @@ server:
 app:
   client-url: http://localhost:5173
   demo: true
+  # Mot de passe des enseignants et des étudiants fictifs, pour la démonstration seulement.
+  demo-password: stage2026
   admin:
     email: sabrijm123@gmail.com
     # Empreinte BCrypt : le mot de passe lui-même n'est écrit nulle part.
